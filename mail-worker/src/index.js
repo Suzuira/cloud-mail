@@ -8,20 +8,25 @@ import oauthService from './service/oauth-service';
 import analysisService from './service/analysis-service';
 import { handleWsUpgrade } from './websocket/connect';
 import proxyService from './service/proxy-service';
-export { MailHub } from './websocket/hub'; // Durable Object 必须从 Worker 入口导出
+import externalSendApp from './api/external-send-api';
+export { MailHub } from './websocket/hub'; // Durable Object ����� Worker ��ڵ���
 export default {
 	 async fetch(req, env, ctx) {
 
 		const url = new URL(req.url)
 
-		// WebSocket：浏览器连 /realtime，转到 MailHub Durable Object
+		// WebSocket��������� /realtime��ת�� MailHub Durable Object
 		if (url.pathname === '/realtime') {
 			return handleWsUpgrade(req, env);
 		}
 
-		// 邮件图片代理：校验链接签名后，由 Worker 代拉外链图。
+		// �ʼ�ͼƬ������У������ǩ������ Worker ��������ͼ��
 		if (url.pathname === '/proxy') {
 			return proxyService.fetchImage(env, url.searchParams);
+		}
+
+		if (url.pathname === '/api/external/send') {
+			return externalSendApp.fetch(req, env, ctx);
 		}
 
 		if (url.pathname.startsWith('/api/')) {
